@@ -84,7 +84,7 @@ These input parameters can be specified using `with`:
 
 To release a new version:
 
-1. Build the action distribution: `make build` or `npm run build`
+1. Build the action distribution: `npm run build`
 2. Commit and push all changes, including the `dist/` directory (this is **mandatory**).
 3. Publish a new release via the [GitHub Releases](https://github.com/gacts/directory-listing/releases) page.
    Use the format `vX.Y.Z` for the release tag (e.g., `v1.2.3`).

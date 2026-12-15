@@ -1,4 +1,4 @@
-:root {
+export default `:root {
   --color-text-primary: #444;
   --color-text-secondary: #111;
   --color-bg-primary: #ddd;
@@ -131,3 +131,4 @@ footer {
   text-align: center;
   padding: 1rem 0;
 }
+`

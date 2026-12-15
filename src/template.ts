@@ -1,14 +1,16 @@
-import styles from './styles.css?raw'
+import styles from './styles.ts'
+import { humanizeBytes } from './utils/bytes.ts'
 
-/**
- * Generate index.html file content with the given options.
- *
- * @param {String} path
- * @param {Array<{path: String, isDirectory: Boolean, size: Number, modifiedAt: Date}>} list
- * @param {{footerContent?: String}} [opts]
- * @returns {string}
- */
-export default function generate(path, list, opts) {
+/** A single entry (file or directory) in a directory listing. */
+export type ListEntry = {
+  path: string
+  isDirectory: boolean
+  size: number
+  modifiedAt: Date
+}
+
+/** Generates the `index.html` content for the given directory and its entries. */
+export const generate = (path: string, list: ReadonlyArray<ListEntry>, opts?: { footerContent?: string }): string => {
   const indexOf = '/' + path.replace(/\.+/, '')
 
   return `<!DOCTYPE html>
@@ -89,21 +91,4 @@ ${opts && opts.footerContent && `<footer>${opts.footerContent}</footer>`}
 </body>
 </html>
 `
-}
-
-/**
- * Convert bytes to human-readable format.
- *
- * @param {Number} n
- * @returns {String}
- */
-function humanizeBytes(n) {
-  if (n === 0) {
-    return '0 B'
-  }
-
-  const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB']
-  const i = Math.floor(Math.log(n) / Math.log(1024))
-
-  return parseFloat((n / Math.pow(1024, i)).toFixed(2)) + ' ' + sizes[i]
 }

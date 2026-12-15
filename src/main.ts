@@ -1,48 +1,35 @@
-import { getBooleanInput, getInput, getMultilineInput, setFailed, info, setOutput } from '@actions/core'
+import { info, setFailed } from '@actions/core'
 import { glob } from 'glob'
-import { join } from 'node:path'
 import { existsSync, statSync, writeFileSync } from 'node:fs'
-import { default as generate } from './template.js'
+import { join } from 'node:path'
+import { inputs, outputs } from './action.ts'
+import { generate, type ListEntry } from './template.ts'
 
-const input = {
-  target: getInput('target'),
-  ignore: getMultilineInput('ignore')
-    .map((s) => s.split(','))
-    .flat()
-    .map((s) => s.trim())
-    .filter(Boolean),
-  showHidden: getBooleanInput('show-hidden'),
-  overwrite: getBooleanInput('overwrite'),
-  footer: getInput('footer'),
-}
-
-;(async () => {
-  /** @type {Array<String>} */
+try {
   const dirs = (
-    await glob(join(input.target, '**'), {
+    await glob(join(inputs.target, '**'), {
       absolute: false,
       mark: true, // add a `/` character to directory matches
-      ignore: input.ignore,
-      dot: input.showHidden,
+      ignore: inputs.ignore,
+      dot: inputs.showHidden,
     })
   )
-    .filter((path) => !path.includes(join(input.target, '.git') + '/')) // always ignore `.git` directory
+    .filter((path) => !path.includes(join(inputs.target, '.git') + '/')) // always ignore `.git` directory
     .filter((path) => path.endsWith('/')) // leave only directories
     .map((path) => path.slice(0, -1)) // remove the trailing `/` (added by `mark: true`)
     .filter(Boolean) // remove empty strings (if any)
 
-  /** @type {Map<String, Array<{path: String, isDirectory: Boolean, size: Number, modifiedAt: Date}>>} */
-  const list = new Map(
+  const list = new Map<string, ListEntry[]>(
     await Promise.all(
-      dirs.map(async (dir) => [
+      dirs.map(async (dir): Promise<[string, ListEntry[]]> => [
         dir,
         await Promise.all(
           (
             await glob('*', {
               absolute: false,
               mark: true,
-              ignore: input.ignore,
-              dot: input.showHidden,
+              ignore: inputs.ignore,
+              dot: inputs.showHidden,
               cwd: dir,
             })
           )
@@ -56,10 +43,10 @@ const input = {
                 case !aIsDir && bIsDir:
                   return 1 // files after directories
                 default:
-                  a.localeCompare(b) // alphabetical order
+                  return a.localeCompare(b) // alphabetical order
               }
             })
-            .map(async (path) => {
+            .map(async (path): Promise<ListEntry> => {
               return {
                 path: path.endsWith('/') ? path.slice(0, -1) : path,
                 isDirectory: path.endsWith('/'),
@@ -81,14 +68,15 @@ const input = {
     )
   )
 
-  const [generated, skipped] = [[], []]
+  const generated: string[] = []
+  const skipped: string[] = []
 
   list.forEach((files, dir) => {
     if (files.length) {
       const path = join(dir, 'index.html')
 
-      if (input.overwrite || !existsSync(path)) {
-        writeFileSync(path, generate(dir, files, {footerContent: input.footer}), { flush: true })
+      if (inputs.overwrite || !existsSync(path)) {
+        writeFileSync(path, generate(dir, files, { footerContent: inputs.footer }), { flush: true })
         generated.push(path)
       } else {
         skipped.push(path)
@@ -102,5 +90,8 @@ const input = {
     }`
   )
 
-  setOutput('generated', generated)
-})().catch(setFailed)
+  outputs.generated.value = generated
+  outputs.publish()
+} catch (err) {
+  setFailed(err instanceof Error ? err.message : String(err))
+}
