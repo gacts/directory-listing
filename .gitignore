@@ -5,6 +5,17 @@
 ## Vendor
 /node_modules
 
+## AI shit
+/.copilot
+/.github/copilot*
+/.cursor
+/.claude
+/.windsurf
+/.aider*
+/.gemini
+CLAUDE.md
+AGENTS.md
+
 ## Logs
 logs
 *.log
@@ -12,4 +23,3 @@ logs
 ## Temp dirs & trash
 /temp
 /tmp
-.DS_Store
