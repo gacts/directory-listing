@@ -1,7 +1,7 @@
 import { info, setFailed } from '@actions/core'
 import { glob } from 'glob'
 import { existsSync, statSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join } from 'node:path/posix'
 import { inputs, outputs } from './action.ts'
 import { generate, type ListEntry } from './template.ts'
 
@@ -12,6 +12,7 @@ try {
       mark: true, // add a `/` character to directory matches
       ignore: inputs.ignore,
       dot: inputs.showHidden,
+      posix: true, // return `/`-separated paths on every platform (Windows defaults to `\`)
     })
   )
     .filter((path) => !path.includes(join(inputs.target, '.git') + '/')) // always ignore `.git` directory
@@ -31,6 +32,7 @@ try {
               ignore: inputs.ignore,
               dot: inputs.showHidden,
               cwd: dir,
+              posix: true,
             })
           )
             .filter((path) => !path.includes(join(dir, '.git') + '/')) // always ignore `.git` directory
