@@ -58,6 +58,10 @@ jobs:
           publish_dir: ./assets
 ```
 
+> [!TIP]
+> Use [Dependabot](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/auto-update-actions)
+> to keep this action updated in your repository.
+
 ## ⚙️ Customization
 
 ### Inputs
@@ -89,9 +93,6 @@ To release a new version:
 3. Publish a new release via the [GitHub Releases](https://github.com/gacts/directory-listing/releases) page.
    Use the format `vX.Y.Z` for the release tag (e.g., `v1.2.3`).
 4. The `vX` and `vX.Y` tags (e.g., `v1`, `v1.2`) will be updated automatically.
-
-> [!TIP]
-> Use [Dependabot](https://bit.ly/45zwLL1) to keep this action updated in your repository.
 
 ## 💬 Support
 
